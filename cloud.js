@@ -235,6 +235,7 @@ async function startSession(user, nick, pin, isNew) {
   me = { uid: user.uid, nick, key, admin: false, banned: false };
   try { me.admin = (await getDoc(doc(db, 'admins', user.uid))).exists(); } catch {}
   try { me.banned = (await getDoc(doc(db, 'bans', user.uid))).exists(); } catch {}
+  if (me.admin) { me.rankGone = 1; deleteDoc(doc(db, 'ranks', user.uid)).catch(() => {}); } // 관리자는 랭킹에 안 나온다
   const sv = G();
   if (sv) { sv.nick = nick; try { localStorage.setItem(SAVE_KEY, JSON.stringify(sv)); } catch {} const h = document.getElementById('hnm'); if (h) h.textContent = nick; }
   if (isNew || !snap?.exists()) await upload(true);
