@@ -81,8 +81,8 @@ css.textContent = `
 #rkBox li b{min-width:70px;text-align:right}
 #rkBox li.me{background:#ffd76a55;border-radius:8px}
 #rkBox .who{display:flex;gap:8px;align-items:center;margin-top:8px;font-size:13px}
-#rkBox .who span{flex:1}
-#rkBox .who button{padding:6px 12px;border-radius:999px;border:0;background:#c8372d;color:#fff;font:800 13px NanumSquareRound,sans-serif;cursor:pointer}
+#rkBox .who span{flex:1;min-width:0;writing-mode:horizontal-tb}
+#rkBox .who button{flex:none!important;width:auto!important;margin:0!important;display:inline-block!important;min-height:0!important;box-shadow:none!important;padding:6px 12px;border-radius:999px;border:0;background:#c8372d;color:#fff;font:800 13px NanumSquareRound,sans-serif;cursor:pointer}
 #rkBox .who button.s{background:#0002;color:inherit}
 `;
 document.head.appendChild(css);
