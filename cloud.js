@@ -210,7 +210,8 @@ async function upload(force = false) {
   const s = JSON.stringify(sv); if (!force && s === lastSent) return;
   await setDoc(doc(db, 'saves', me.uid), { v: 1, ...(await seal(me.key, s)), ts: serverTimestamp() });
   lastSent = s;
-  if (!me.banned) await setDoc(doc(db, 'ranks', me.uid), { nick: me.nick, ...stats(sv), ts: serverTimestamp() }).catch(() => {});
+  if (me.admin) { if (!me.rankGone) { me.rankGone = 1; await deleteDoc(doc(db, 'ranks', me.uid)).catch(() => {}); } }
+  else if (!me.banned) await setDoc(doc(db, 'ranks', me.uid), { nick: me.nick, ...stats(sv), ts: serverTimestamp() }).catch(() => {});
 }
 
 function applySave(str) {
