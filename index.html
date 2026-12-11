@@ -1102,7 +1102,7 @@ const TIER=[{n:'하급',c:'#3d7bd6'},{n:'중급',c:'#9b3fd0',m:1.3},{n:'상급',
 const QPEN=12;
 async function quiz(w,t){
   const ds=await defs(w),ans=firstDef(ds);if(!ans)return 1;
-  const sh=await MC[hh(w)].catch(()=>({})),verb=w.endsWith('다'),mask=d=>{d=d.replace(new RegExp(w.replace(/다$/,''),'g'),'○○');d=d.replace(/[.]$/,'');return d.length>64?d.slice(0,62)+'…':d};
+  const sh=await MC[hh(w)%32].catch(()=>({})),verb=w.endsWith('다'),mask=d=>{d=d.replace(new RegExp(w.replace(/다$/,''),'g'),'○○');d=d.replace(/[.]$/,'');return d.length>64?d.slice(0,62)+'…':d};
   let pool=Object.keys(sh).filter(k=>k!==w&&k.endsWith('다')===verb&&(EASY.has(k)||MID.has(k)||HARD.has(k)));if(pool.length<4)pool=Object.keys(sh).filter(k=>k!==w);
   const opts=[mask(ans)];for(const k of shuffle(pool)){const d=mask(firstDef(sh[k]));if(d&&!opts.includes(d))opts.push(d);if(opts.length===3)break}
   const right=opts[0];shuffle(opts);const T=TIER[t],q=$('quiz');
@@ -1357,7 +1357,7 @@ function wireEq(){$('card').querySelectorAll('.eq').forEach(b=>b.onclick=()=>{SV
 const AVG={기본:{c:'#9aa3ad',b:0,p:0},희귀:{c:'#4aa3ff',b:3,p:60},신화:{c:'#b26bff',b:6,p:150},초월:{c:'#ffb52e',b:12,p:400}};
 const AVS=[['hair','머리'],['face','성형'],['hat','모자'],['top','상의'],['bot','하의'],['shoe','신발'],['wpn','무기'],['set','단벌']];
 const WT={dagger:['단검',1.7,.85],sword1:['한손검',1.8,.86],sword2:['두손검',1.7,.87],spear:['창',1.6,.62],staff:['스태프',1.5,.62],bow:['활',1.5,.5],scythe:['낫',1.35,.72]};
-const WIM={"w_dagger_witch":[59, 152, 0.78, 0.48],"w_sword1_witch":[88, 244, 0.85, 0.4],"w_sword2_witch":[104, 328, 0.82, 0.47],"w_spear_witch":[76, 332, 0.7, 0.6],"w_staff_witch":[113, 310, 0.65, 0.41],"w_bow_witch":[96, 195, 0.5, 0.74],"w_scythe_witch":[152, 294, 0.6, 0.65],"w_dagger_tea":[45, 124, 0.78, 0.5],"w_sword1_tea":[66, 211, 0.85, 0.45],"w_sword2_tea":[80, 304, 0.82, 0.48],"w_spear_tea":[94, 331, 0.7, 0.49],"w_staff_tea":[109, 316, 0.65, 0.47],"w_bow_tea":[98, 198, 0.5, 0.74],"w_scythe_tea":[151, 285, 0.6, 0.67],"w_dagger_deer":[48, 144, 0.78, 0.49],"w_sword1_deer":[71, 227, 0.85, 0.49],"w_sword2_deer":[94, 288, 0.82, 0.49],"w_spear_deer":[77, 304, 0.7, 0.4],"w_staff_deer":[71, 270, 0.65, 0.53],"w_bow_deer":[66, 227, 0.5, 0.74],"w_scythe_deer":[149, 286, 0.6, 0.73],"w_dagger_rose":[54, 187, 0.78, 0.49],"w_sword1_rose":[68, 263, 0.85, 0.44],"w_sword2_rose":[95, 313, 0.82, 0.47],"w_spear_rose":[63, 325, 0.7, 0.49],"w_staff_rose":[61, 291, 0.65, 0.44],"w_bow_rose":[69, 249, 0.5, 0.74],"w_scythe_rose":[165, 318, 0.6, 0.7],"w_dagger_star":[60, 180, 0.62, 0.61],"w_sword1_star":[69, 256, 0.85, 0.49],"w_sword2_star":[94, 303, 0.82, 0.49],"w_spear_star":[70, 314, 0.7, 0.42],"w_staff_star":[81, 283, 0.65, 0.49],"w_bow_star":[64, 274, 0.5, 0.74],"w_scythe_star":[135, 266, 0.6, 0.62],"w_dagger_bunny":[42, 139, 0.78, 0.49],"w_sword1_bunny":[48, 202, 0.85, 0.5],"w_sword2_bunny":[83, 287, 0.82, 0.49],"w_spear_bunny":[61, 313, 0.7, 0.49],"w_staff_bunny":[51, 271, 0.65, 0.49],"w_bow_bunny":[72, 254, 0.5, 0.74],"w_scythe_bunny":[119, 235, 0.6, 0.63],"w_dagger_jelly":[40, 127, 0.78, 0.57],"w_sword1_jelly":[57, 220, 0.85, 0.46],"w_sword2_jelly":[72, 289, 0.82, 0.56],"w_spear_jelly":[67, 300, 0.7, 0.47],"w_staff_jelly":[58, 278, 0.65, 0.5],"w_bow_jelly":[70, 219, 0.5, 0.74],"w_scythe_jelly":[121, 274, 0.6, 0.68],"w_dagger_r":[30,214,0.75,0.5],"w_sword1_r":[67,224,0.86,0.5],"w_sword2_r":[64,244,0.84,0.5],"w_spear_r":[62,254,0.7,0.5],"w_staff_r":[60,239,0.62,0.45],"w_bow_r":[67,232,0.5,0.62],"w_gun_r":[74,198,0.88,0.42],"w_dagger_m":[46,190,0.8,0.45],"w_sword1_m":[67,228,0.8,0.5],"w_sword2_m":[68,250,0.85,0.5],"w_spear_m":[46,257,0.72,0.5],"w_staff_m":[57,246,0.65,0.5],"w_bow_m":[63,233,0.5,0.55],"w_gun_m":[67,204,0.88,0.45],"w_dagger_t":[48,144,0.75,0.5],"w_sword1_t":[66,203,0.85,0.5],"w_sword2_t":[78,250,0.8,0.5],"w_spear_t":[55,274,0.7,0.5],"w_staff_t":[63,240,0.65,0.5],"w_bow_t":[72,212,0.45,0.68],"w_gun_t":[68,158,0.85,0.3],"w_scythe":[262,320,0.6,0.5]};const WL={dagger:190,sword1:250,sword2:290,spear:340,staff:300,bow:250,gun:165,scythe:300};
+const WIM={"w_dagger_cloud":[61, 140, 0.78, 0.55],"w_sword1_cloud":[85, 242, 0.85, 0.42],"w_sword2_cloud":[103, 325, 0.82, 0.52],"w_spear_cloud":[81, 330, 0.7, 0.59],"w_staff_cloud":[79, 295, 0.65, 0.49],"w_bow_cloud":[105, 209, 0.5, 0.74],"w_scythe_cloud":[156, 297, 0.6, 0.61],"w_dagger_ink":[62, 165, 0.78, 0.58],"w_sword1_ink":[74, 289, 0.85, 0.34],"w_sword2_ink":[98, 327, 0.82, 0.36],"w_spear_ink":[86, 325, 0.7, 0.47],"w_staff_ink":[90, 312, 0.65, 0.36],"w_bow_ink":[71, 276, 0.5, 0.74],"w_scythe_ink":[120, 290, 0.6, 0.68],"w_dagger_witch":[59, 152, 0.78, 0.48],"w_sword1_witch":[88, 244, 0.85, 0.4],"w_sword2_witch":[104, 328, 0.82, 0.47],"w_spear_witch":[76, 332, 0.7, 0.6],"w_staff_witch":[113, 310, 0.65, 0.41],"w_bow_witch":[96, 195, 0.5, 0.74],"w_scythe_witch":[152, 294, 0.6, 0.65],"w_dagger_tea":[45, 124, 0.78, 0.5],"w_sword1_tea":[66, 211, 0.85, 0.45],"w_sword2_tea":[80, 304, 0.82, 0.48],"w_spear_tea":[94, 331, 0.7, 0.49],"w_staff_tea":[109, 316, 0.65, 0.47],"w_bow_tea":[98, 198, 0.5, 0.74],"w_scythe_tea":[151, 285, 0.6, 0.67],"w_dagger_deer":[48, 144, 0.78, 0.49],"w_sword1_deer":[71, 227, 0.85, 0.49],"w_sword2_deer":[94, 288, 0.82, 0.49],"w_spear_deer":[77, 304, 0.7, 0.4],"w_staff_deer":[71, 270, 0.65, 0.53],"w_bow_deer":[66, 227, 0.5, 0.74],"w_scythe_deer":[149, 286, 0.6, 0.73],"w_dagger_rose":[54, 187, 0.78, 0.49],"w_sword1_rose":[68, 263, 0.85, 0.44],"w_sword2_rose":[95, 313, 0.82, 0.47],"w_spear_rose":[63, 325, 0.7, 0.49],"w_staff_rose":[61, 291, 0.65, 0.44],"w_bow_rose":[69, 249, 0.5, 0.74],"w_scythe_rose":[165, 318, 0.6, 0.7],"w_dagger_star":[60, 180, 0.62, 0.61],"w_sword1_star":[69, 256, 0.85, 0.49],"w_sword2_star":[94, 303, 0.82, 0.49],"w_spear_star":[70, 314, 0.7, 0.42],"w_staff_star":[81, 283, 0.65, 0.49],"w_bow_star":[64, 274, 0.5, 0.74],"w_scythe_star":[135, 266, 0.6, 0.62],"w_dagger_bunny":[42, 139, 0.78, 0.49],"w_sword1_bunny":[48, 202, 0.85, 0.5],"w_sword2_bunny":[83, 287, 0.82, 0.49],"w_spear_bunny":[61, 313, 0.7, 0.49],"w_staff_bunny":[51, 271, 0.65, 0.49],"w_bow_bunny":[72, 254, 0.5, 0.74],"w_scythe_bunny":[119, 235, 0.6, 0.63],"w_dagger_jelly":[40, 127, 0.78, 0.57],"w_sword1_jelly":[57, 220, 0.85, 0.46],"w_sword2_jelly":[72, 289, 0.82, 0.56],"w_spear_jelly":[67, 300, 0.7, 0.47],"w_staff_jelly":[58, 278, 0.65, 0.5],"w_bow_jelly":[70, 219, 0.5, 0.74],"w_scythe_jelly":[121, 274, 0.6, 0.68],"w_dagger_r":[30,214,0.75,0.5],"w_sword1_r":[67,224,0.86,0.5],"w_sword2_r":[64,244,0.84,0.5],"w_spear_r":[62,254,0.7,0.5],"w_staff_r":[60,239,0.62,0.45],"w_bow_r":[67,232,0.5,0.62],"w_gun_r":[74,198,0.88,0.42],"w_dagger_m":[46,190,0.8,0.45],"w_sword1_m":[67,228,0.8,0.5],"w_sword2_m":[68,250,0.85,0.5],"w_spear_m":[46,257,0.72,0.5],"w_staff_m":[57,246,0.65,0.5],"w_bow_m":[63,233,0.5,0.55],"w_gun_m":[67,204,0.88,0.45],"w_dagger_t":[48,144,0.75,0.5],"w_sword1_t":[66,203,0.85,0.5],"w_sword2_t":[78,250,0.8,0.5],"w_spear_t":[55,274,0.7,0.5],"w_staff_t":[63,240,0.65,0.5],"w_bow_t":[72,212,0.45,0.68],"w_gun_t":[68,158,0.85,0.3],"w_scythe":[262,320,0.6,0.5]};const WL={dagger:190,sword1:250,sword2:290,spear:340,staff:300,bow:250,gun:165,scythe:300};
 const wImg=i=>i.img?i.img:i.g==='기본'||i.t==='scythe'?'w_'+i.t:`w_${i.t}_${{희귀:'r',신화:'m',초월:'t'}[i.g]}`;
 const WGS={기본:1,희귀:1,신화:1.1,초월:1.2};
 const _x=0;const WSZ={dagger:[44,134],sword1:[62,205],sword2:[87,292],spear:[60,324],staff:[68,304],bow:[67,248],gun:[62,254],scythe:[262,320]};
@@ -1366,6 +1366,30 @@ const AVI={
   h1:{s:'hair',n:'땋은 울프컷',g:'기본',a:'hair_wolf'},
   h2:{s:'hair',n:'은빛 웨이브',g:'기본',a:'hair_long'},
   h3:{s:'hair',n:'꼬마 악마 트윈테일',g:'기본',a:'hair_twin'},
+  h4:{s:'hair',n:'히메컷 긴 생머리',g:'기본',a:'hair_hime',o:1},
+  h5:{s:'hair',n:'높은 트윈테일',g:'기본',a:'hair_twin2',o:1},
+  h6:{s:'hair',n:'하이 포니테일',g:'기본',a:'hair_pony',o:1},
+  h7:{s:'hair',n:'단정한 보브',g:'기본',a:'hair_bob',o:1},
+  h8:{s:'hair',n:'샤기 울프컷',g:'기본',a:'hair_wolf2',o:1},
+  h9:{s:'hair',n:'뽀글 곱슬 펌',g:'기본',a:'hair_curly',o:1},
+  h10:{s:'hair',n:'물결 긴 웨이브',g:'기본',a:'hair_wavy2',o:1},
+  h11:{s:'hair',n:'양갈래 땋은 머리',g:'기본',a:'hair_braids',o:1},
+  h12:{s:'hair',n:'동글 똥머리',g:'기본',a:'hair_buns',o:1},
+  h13:{s:'hair',n:'동글 바가지 머리',g:'기본',a:'hair_bowl',o:1},
+  h14:{s:'hair',n:'삐죽 장난꾸러기',g:'기본',a:'hair_spiky',o:1},
+  h15:{s:'hair',n:'반묶음 꽁지머리',g:'기본',a:'hair_halfup',o:1},
+  h16:{s:'hair',n:'눈 가린 옆가르마',g:'기본',a:'hair_sidebang',o:1},
+  h17:{s:'hair',n:'낮은 옆 포니테일',g:'기본',a:'hair_sidepony',o:1},
+  h18:{s:'hair',n:'더듬이 픽시컷',g:'기본',a:'hair_pixie',o:1},
+  h19:{s:'hair',n:'투블럭 언더컷',g:'기본',a:'hair_undercut',o:1},
+  h20:{s:'hair',n:'몽글몽글 아프로',g:'기본',a:'hair_afro',o:1},
+  h21:{s:'hair',n:'한 갈래 옆 땋기',g:'기본',a:'hair_sidebraid',o:1},
+  h22:{s:'hair',n:'낮은 올림머리',g:'기본',a:'hair_lowbun',o:1},
+  h23:{s:'hair',n:'부스스 잠꾸러기',g:'기본',a:'hair_bedhead',o:1},
+  h24:{s:'hair',n:'시스루 긴 생머리',g:'기본',a:'hair_airy',o:1},
+  h25:{s:'hair',n:'긴 앞머리 숏컷',g:'기본',a:'hair_tomboy',o:1},
+  h26:{s:'hair',n:'웨이브 옆 포니테일',g:'기본',a:'hair_curlpony',o:1},
+  h27:{s:'hair',n:'넘긴 올백 머리',g:'기본',a:'hair_slick',o:1},
   f0:{s:'face',n:'기본 눈',g:'기본'},
   f1:{s:'face',n:'맑은 눈',g:'기본'},
   f2:{s:'face',n:'반짝이는 눈',g:'기본',fx:'spark'},
@@ -1395,12 +1419,14 @@ const AVI={
 [['dagger',['딸기크림 버터나이프','방울 고양이 꼬리','유성 꼬리 단검']],['sword1',['사탕지팡이 검','흑장미 레이피어','무지개 고래 검']],['sword2',['꽁치 대검','피아노 건반 대검','은하 열쇠 대검']],['spear',['솜사탕 창','초승달 낚싯대','불사조 깃 창']],['staff',['구름양 지팡이','유령 랜턴','행성 오르골 지팡이']],['bow',['나비 리본 활','박쥐 날개 활','백조 초승달 활']]]
   .forEach(([t,ns])=>ns.forEach((n,i)=>AVI[`w_${t}${i}`]={s:'wpn',n,g:['희귀','신화','초월'][i],t}));
 AVI.w_scythe2={s:'wpn',n:'월광의 낫',g:'초월',t:'scythe'};
-const SETX={jelly:['물빛 해파리',['해파리 젤리 모자','진주 세일러 케이프','물결 블루머','진주 젤리 샌들']],deer:['서리 사슴',['수정뿔 머리띠','눈꽃 털 케이프','하얀 울 반바지','털방울 앵클부츠']],rose:['흑장미 사슬',['장미 미니 실크햇','사슬 연미복','사슬 벨트 반바지','은 버클 부츠']],star:['별빛 무대',['별 브로치 베레모','별빛 아이돌 재킷','라벤더 플리츠 스커트','별 패치 스니커즈']],bunny:['산호 토끼',['산호꽃 토끼 후드','진주 단추 블라우스','레이스 블루머','토끼 메리제인']],tea:['티파티 홍차',['찻잔 미니 모자','리본 티타임 베스트','코코아 체크 반바지','레이스 메리제인']],witch:['자정의 마녀',['초승달 마녀 모자','별단추 망토 블라우스','라벤더 별 스커트','금버클 마녀 부츠']]};
+const SETX={jelly:['물빛 해파리',['해파리 젤리 모자','진주 세일러 케이프','물결 블루머','진주 젤리 샌들']],deer:['서리 사슴',['수정뿔 머리띠','눈꽃 털 케이프','하얀 울 반바지','털방울 앵클부츠']],rose:['흑장미 사슬',['장미 미니 실크햇','사슬 연미복','사슬 벨트 반바지','은 버클 부츠']],star:['별빛 무대',['별 브로치 베레모','별빛 아이돌 재킷','라벤더 플리츠 스커트','별 패치 스니커즈']],bunny:['산호 토끼',['산호꽃 토끼 후드','진주 단추 블라우스','레이스 블루머','토끼 메리제인']],cloud:['구름 양',['양털 구름 베레모','별단추 솜털 가디건','하늘빛 블루머','양털 실내화']],ink:['먹빛 도령',['흑립 갓','옥끈 저고리','먹물 바지','버선 꽃신']],tea:['티파티 홍차',['찻잔 미니 모자','리본 티타임 베스트','코코아 체크 반바지','레이스 메리제인']],witch:['자정의 마녀',['초승달 마녀 모자','별단추 망토 블라우스','라벤더 별 스커트','금버클 마녀 부츠']]};
 const SETW={jelly:{dagger:'소라 가시 단검',sword1:'해파리 유리검',sword2:'파도 결정 대검',spear:'일각고래 창',staff:'해파리 등불 지팡이',bow:'해마 꼬리 활',scythe:'물빛 막 낫'},
  deer:{dagger:'고드름 단검',sword1:'수정뿔 방울검',sword2:'눈송이 결정 대검',spear:'사슴뿔 얼음창',staff:'눈꽃 자작 지팡이',bow:'수정뿔 활',scythe:'서리 낫'},
  rose:{dagger:'가시 스틸레토',sword1:'흑장미 덩굴 레이피어',sword2:'사슬 장미 대검',spear:'가시 사슬창',staff:'장미 새장 지팡이',bow:'가시덩굴 활',scythe:'사슬 장미 낫'},
  star:{dagger:'유성 리본 단검',sword1:'마이크 별검',sword2:'스포트라이트 대검',spear:'별빛 응원창',staff:'스타 마이크 지팡이',bow:'초승 조명 활',scythe:'별빛 라벤더 낫'},
  bunny:{dagger:'산호 가지 단검',sword1:'소라 당근검',sword2:'산호 부채 대검',spear:'소라 토끼꼬리 창',staff:'진주 조개 지팡이',bow:'산호 가지 활',scythe:'산호 토끼 낫'},
+ cloud:{dagger:'솜사탕 단검',sword1:'뭉게구름 검',sword2:'천둥구름 대검',spear:'무지개 창',staff:'양털 구름 지팡이',bow:'초승달 구름 활',scythe:'새털구름 낫'},
+ ink:{dagger:'붓끝 단검',sword1:'먹선 환도',sword2:'묵향 대검',spear:'벼루 창',staff:'대붓 지팡이',bow:'죽궁',scythe:'먹물 낫'},
  tea:{dagger:'티스푼 단검',sword1:'찻잔 레이피어',sword2:'롤케이크 대검',spear:'찻주전자 창',staff:'티포트 지팡이',bow:'마카롱 활',scythe:'찻잎 낫'},
  witch:{dagger:'초승달 의식 단검',sword1:'별룬 흑검',sword2:'월광 대검',spear:'검은 고양이 창',staff:'물약 지팡이',bow:'초승달 활',scythe:'빗자루 낫'}};const SETB=10;
 for(const[k,[sn,ns]]of Object.entries(SETX))['hat','top','bot','shoe'].forEach((sl,j)=>AVI[`x_${k}_${sl}`]={s:sl,n:ns[j],g:'신화',a:`${sl}_${k}`,set:k});
@@ -1429,7 +1455,7 @@ function avHtml(eq,hc,ec){try{anPre()}catch(e){}const a=avSV();eq=eq||a.eq;hc=hc
   const f=AVI[eq.face];if(f.a)L.push(im(aurl('av/'+f.a),'face'));else if(E||eq.face!=='f0')L.push(im(tint('eye',E||'#7a8fb0',.18),'eye'+(f.fx?' fx-'+f.fx:'')));
   ['shoe','bot','top'].forEach(s=>{const it=AVI[eq[s]];if(it?.a)L.push(im(aurl('av/'+it.a),it.set?'cg-set':'cg-'+it.g))});
   const nb=L.length;L.push(wh||im(aurl('av/arm')));L.push(im(aurl('av/cap_'+(AVI[eq.top]?.a||'base'))));
-  L.push(im(tint('hair_short',H,.36)));const hi=AVI[eq.hair];if(hi?.a&&hi.a!=='hair_short')L.push(im(tint(hi.a,H,.36)));const ht=AVI[eq.hat];if(ht?.a)L.push(im(aurl('av/'+ht.a),ht.set?'cg-set':'cg-'+ht.g));
+  const hi=AVI[eq.hair];if(!hi?.o)L.push(im(tint('hair_short',H,.36)));if(hi?.a&&hi.a!=='hair_short')L.push(im(tint(hi.a,H,.36)));const ht=AVI[eq.hat];if(ht?.a)L.push(im(aurl('av/'+ht.a),ht.set?'cg-set':'cg-'+ht.g));
   const B=L.slice(0,nb).join('');return`<div class="av${f.fx?' av-'+f.fx:''}"><div class="pt lo">${B}</div><div class="pt up"><div class="pt ub">${B}</div>${L.slice(nb).join('')}</div>${f.fx==='star'?'<i class="tw t1"></i><i class="tw t2"></i>':''}</div>`}
 const WPI={dagger:[0,125],sword1:[0,122],sword2:[5,130],spear:[-5,100],staff:[-5,104],bow:[-10,96],gun:[-5,100],scythe:[-5,140]};
 const WMO={dagger:[460,[[.2,25,-60,'translateX(-6%) rotate(-6deg)'],[.38,-85,95,'translateX(18%) rotate(8deg) scale(1.05,.95)'],[.52,-20,10,'translateX(10%) rotate(4deg)'],[.68,-95,100,'translateX(22%) rotate(10deg) scale(1.05,.95)']]],
@@ -1493,7 +1519,7 @@ function shop(){BGM.play('shop');const a=avSV();AVPV??=null;const pv=AVPV||a.eq,
 /* ---------- battle ---------- */
 function foeSvg(f){return`<svg viewBox="0 0 100 100"><path d="M18 92 Q12 40 50 18 Q88 40 82 92Z" fill="#666"/></svg>`}
 const POS=[[[30,0]],[[4,4],[52,0]],[[0,0],[33,9],[66,0]]];
-const AV='v33',aurl=k=>`art/${k}.png?${AV}`;
+const AV='v35',aurl=k=>`art/${k}.png?${AV}`;
 function mkRounds(i,n){const st=WORLD[i].stages[n];if(st.rounds)return st.rounds;
   const A=st.foes[0],B=st.foes[1]||st.foes[0],a=k=>'foe'+((i*2+n+k)%4+1);
   return[[[A,a(0),1.6]],[[B,a(1),1.8]],[[A,a(0),1],[B,a(1),1.2]],[[A,a(0),1],[A+' 대장',a(2),1.4],[B,a(1),1]],
@@ -2028,5 +2054,6 @@ modal(intro+`<p id="lt">사전을 불러오는 중이에요 (약 3MB)</p><div cl
 
 </script>
 <div id="quiz" role="dialog" aria-modal="true"><div class="qc" id="qc"></div></div>
+<script type="module" src="cloud.js?v=1796958647"></script>
 </body>
 </html>
