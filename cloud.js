@@ -11,7 +11,7 @@
  */
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js';
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, updateProfile } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js';
-import { getFirestore, doc, getDoc, setDoc, collection, query, orderBy, limit, getDocs, serverTimestamp } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js';
+import { getFirestore, doc, getDoc, setDoc, deleteDoc, collection, query, orderBy, limit, getDocs, serverTimestamp } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js';
 import { firebaseConfig } from './firebase-config.js';
 
 const app = initializeApp(firebaseConfig);
@@ -52,7 +52,7 @@ async function keyDel() { try { const d = await idb(); await new Promise(r => { 
 function stats(sv) {
   let score = 0;
   for (const L of Object.values(sv.rank || {})) if (Array.isArray(L) && L[0]) score += Math.round(+L[0].s || 0);
-  return { score: Math.min(score, 50000000), stages: Math.min(Object.keys(sv.clr || {}).length, 1000), dex: Math.min(Object.keys(sv.dex || {}).length, 400000) };
+  return { score: Math.min(score, 50000000), stages: Math.min(Object.keys(sv.clr || {}).length, 1000), dex: Math.min(Object.keys(sv.dex || {}).length, 400000), coins: Math.max(0, Math.min(Math.round(+sv.coins || 0), 100000000)) };
 }
 
 /* ---------- 화면 ---------- */
@@ -69,7 +69,30 @@ css.textContent = `
 #acct button{flex:1;padding:11px;border:0;border-radius:12px;font:800 15px NanumSquareRound,sans-serif;cursor:pointer;background:#ead9bd;color:#2a1a0f}
 #acct button.p{background:#c8372d;color:#fff}
 #acct .err{color:#c8372d;font-size:13px;min-height:18px;margin-top:4px}
+#acct .box.wide{width:min(720px,96vw);max-height:90vh;overflow:auto}
+#adm .tabs{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 10px}
+#adm .tabs button,#adm button.mini{flex:none;width:auto;padding:6px 12px;font-size:13px;border-radius:999px}
+#adm .tabs button.on{background:#2a1a0f;color:#fff}
+#adm .cards{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:8px;font-size:12px}
+#adm .cards div{background:#00000010;border-radius:10px;padding:8px;text-align:center}
+#adm .cards b{display:block;font-size:20px}
+#adm .pg{display:flex;gap:8px;align-items:center;justify-content:center;margin:8px 0;font-size:13px}
+#adm .hint{font-size:12px;margin-top:8px}
+#adm td.act button.sure{background:#c8372d;color:#fff}
+#adm textarea{width:100%;box-sizing:border-box;border:2px solid #c99a4b;border-radius:12px;padding:10px;font:700 15px NanumSquareRound,sans-serif}
+#adm .bar{display:flex;gap:8px;align-items:center;margin:6px 0 10px}
+#adm .bar input{flex:1;margin:0}
+#adm table{width:100%;border-collapse:collapse;font-size:13px}
+#adm th,#adm td{padding:6px 4px;border-bottom:1px solid #0001;text-align:left;white-space:nowrap}
+#adm td.n{font-weight:800;max-width:120px;overflow:hidden;text-overflow:ellipsis}
+#adm td.r{text-align:right}
+#adm td button{flex:none;width:auto;padding:4px 8px;font-size:12px;border-radius:8px;margin:0 2px 0 0}
+#adm tr.ban td{opacity:.55}
+#adm h4{margin:14px 0 6px}
+#adm .sum{display:flex;gap:10px;flex-wrap:wrap;font-size:13px;margin-bottom:4px}
+#adm .sum b{font-size:18px;display:block}
 #rkBox{margin:10px 0 4px;padding:10px 12px;border-radius:14px;background:#00000014}
+#rkBox .ntc{background:#ffd76a;color:#2a1a0f;border-radius:10px;padding:8px 10px;margin-bottom:8px;font-size:13px;font-weight:800;white-space:pre-wrap;word-break:break-all}
 #rkBox h3{margin:0 0 6px;font-size:16px;display:flex;align-items:center;gap:6px}
 #rkBox h3 small{margin-left:auto;font-size:12px;opacity:.7;font-weight:700}
 #rkBox ol{list-style:none;margin:0;padding:0;font-size:14px}
@@ -154,9 +177,12 @@ function accountMenu() {
     <p>기록이 암호화돼 자동으로 저장되고 있어요. 같은 닉네임·PIN으로 다른 기기에서도 이어서 할 수 있어요.</p>
     <div class="err" id="aE"></div>
     <div class="row"><button id="aSave" class="p">지금 저장</button><button id="aOut">로그아웃</button></div>
+    ${me.admin ? '<div class="row"><button id="aAdm" class="p" style="background:#2a1a0f">관리자 화면</button></div>' : ''}
+    ${me.banned ? '<p style="color:#c8372d">관리자가 랭킹 참여를 막아 두었어요. 기록 저장은 그대로 돼요.</p>' : ''}
     <div class="row"><button id="aX">닫기</button></div>`);
   const E = box.querySelector('#aE');
   box.querySelector('#aX').onclick = closeBox;
+  box.querySelector('#aAdm')?.addEventListener('click', adminView);
   box.querySelector('#aSave').onclick = async () => { E.textContent = '저장 중…'; try { await upload(true); E.textContent = '저장했어요.'; } catch { E.textContent = '저장하지 못했어요. 인터넷을 확인해 주세요.'; } };
   box.querySelector('#aOut').onclick = async () => {
     E.textContent = '저장하고 나가는 중…';
@@ -183,8 +209,8 @@ async function upload(force = false) {
   const sv = G(); if (!sv) return;
   const s = JSON.stringify(sv); if (!force && s === lastSent) return;
   await setDoc(doc(db, 'saves', me.uid), { v: 1, ...(await seal(me.key, s)), ts: serverTimestamp() });
-  await setDoc(doc(db, 'ranks', me.uid), { nick: me.nick, ...stats(sv), ts: serverTimestamp() });
   lastSent = s;
+  if (!me.banned) await setDoc(doc(db, 'ranks', me.uid), { nick: me.nick, ...stats(sv), ts: serverTimestamp() }).catch(() => {});
 }
 
 function applySave(str) {
@@ -205,7 +231,9 @@ async function startSession(user, nick, pin, isNew) {
     applySave(str); lastSent = str;
   }
   if (pin) await keyPut(user.uid, key);
-  me = { uid: user.uid, nick, key };
+  me = { uid: user.uid, nick, key, admin: false, banned: false };
+  try { me.admin = (await getDoc(doc(db, 'admins', user.uid))).exists(); } catch {}
+  try { me.banned = (await getDoc(doc(db, 'bans', user.uid))).exists(); } catch {}
   const sv = G();
   if (sv) { sv.nick = nick; try { localStorage.setItem(SAVE_KEY, JSON.stringify(sv)); } catch {} const h = document.getElementById('hnm'); if (h) h.textContent = nick; }
   if (isNew || !snap?.exists()) await upload(true);
@@ -225,8 +253,83 @@ onAuthStateChanged(auth, async user => {
 document.addEventListener('visibilitychange', () => { if (document.hidden) upload().catch(() => {}); });
 window.addEventListener('pagehide', () => { upload().catch(() => {}); });
 
+/* ---------- 관리자 화면 (word_speed 관리자 화면을 본뜸: 탭 · 통계 카드 · 20명씩 쪽 · 찾기) ---------- */
+const fmtT = t => { try { const d = t?.toDate?.(); return d ? `${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}` : '-'; } catch { return '-'; } };
+const ms = t => t?.toMillis?.() || 0;
+const startOfDay = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return d.getTime(); };
+const startOfWeek = () => { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return d.getTime(); };
+const AD = { tab: 'home', page: 0, q: '', players: [], bans: [], notice: '' };
+async function adminLoad() {
+  const [r, b, n] = await Promise.all([
+    getDocs(query(collection(db, 'ranks'), orderBy('score', 'desc'), limit(3000))),
+    getDocs(collection(db, 'bans')),
+    getDoc(doc(db, 'meta', 'notice')).catch(() => null)]);
+  AD.players = r.docs.map(d => ({ id: d.id, ...d.data() }));
+  AD.bans = b.docs.map(d => ({ id: d.id, ...d.data() }));
+  AD.notice = n?.exists() ? n.data().text || '' : '';
+}
+async function adminView() {
+  if (!me?.admin) return;
+  showBox('<div id="adm"><h3>관리자</h3><p>불러오는 중…</p></div>');
+  box.querySelector('.box').classList.add('wide');
+  try { await adminLoad(); } catch (e) { box.querySelector('#adm p').textContent = '불러오지 못했어요: ' + (e.code || e.message); return; }
+  adminDraw();
+}
+function adminDraw() {
+  const el = box.querySelector('#adm'); if (!el) return;
+  const P = AD.players, day = startOfDay(), wk = startOfWeek();
+  const tabs = [['home', '플레이어 현황'], ['recent', '최근 활동'], ['ban', `차단 (${AD.bans.length})`], ['notice', '공지']];
+  let body = '';
+  if (AD.tab === 'home' || AD.tab === 'recent') {
+    const src = AD.tab === 'recent' ? [...P].sort((x, y) => ms(y.ts) - ms(x.ts)) : P;
+    const list = src.filter(p => !AD.q || String(p.nick).includes(AD.q));
+    const pages = Math.max(1, Math.ceil(list.length / 20)); AD.page = Math.min(AD.page, pages - 1);
+    const rows = list.slice(AD.page * 20, AD.page * 20 + 20);
+    body = `${AD.tab === 'home' ? `<div class="cards"><div><b>${P.length}</b>전체 플레이어</div><div><b>${P.filter(p => ms(p.ts) >= day).length}</b>오늘 접속</div><div><b>${P.filter(p => ms(p.ts) >= wk).length}</b>이번 주 접속</div><div><b>${P.reduce((s, p) => s + (+p.stages || 0), 0).toLocaleString()}</b>누적 클리어</div></div>` : ''}
+      <div class="bar"><input id="admQ" placeholder="닉네임으로 찾기" value="${esc(AD.q)}"><button id="admR" class="mini">새로고침</button></div>
+      <table><tr><th>${AD.tab === 'home' ? '순위' : '#'}</th><th>닉네임</th><th class="r">점수</th><th class="r">클리어</th><th class="r">도감</th><th class="r">코인</th><th>마지막 저장</th><th></th></tr>
+      ${rows.map((p, i) => `<tr><td>${AD.page * 20 + i + 1}</td><td class="n">${esc(p.nick)}</td><td class="r">${(+p.score || 0).toLocaleString()}</td><td class="r">${+p.stages || 0}</td><td class="r">${(+p.dex || 0).toLocaleString()}</td><td class="r">${(+p.coins || 0).toLocaleString()}</td><td>${fmtT(p.ts)}</td>
+        <td class="act"><button data-a="ban" data-id="${p.id}" data-n="${esc(p.nick)}">차단</button><button data-a="del" data-id="${p.id}">랭킹 삭제</button><button data-a="wipe" data-id="${p.id}">기록 초기화</button></td></tr>`).join('') || '<tr><td colspan="8">아직 없어요</td></tr>'}
+      </table>
+      <div class="pg"><button id="pgP" class="mini" ${AD.page ? '' : 'disabled'}>이전</button><span>${AD.page + 1} / ${pages} 쪽 · ${list.length}명</span><button id="pgN" class="mini" ${AD.page < pages - 1 ? '' : 'disabled'}>다음</button></div>
+      <p class="hint">차단: 랭킹에서 빠지고 다시 못 올라와요(게임·저장은 돼요). 랭킹 삭제: 지금 줄만 지워요(다음 저장 때 다시 올라와요). 기록 초기화: 저장된 기록과 랭킹을 모두 지워요(되돌릴 수 없어요). 버튼은 두 번 눌러야 실행돼요.</p>`;
+  } else if (AD.tab === 'ban') {
+    body = AD.bans.length ? `<table><tr><th>닉네임</th><th>차단한 때</th><th></th></tr>${AD.bans.map(b => `<tr><td class="n">${esc(b.nick || b.id)}</td><td>${fmtT(b.ts)}</td><td class="act"><button data-a="unban" data-id="${b.id}">차단 풀기</button></td></tr>`).join('')}</table>
+      <p class="hint">차단을 풀면 그 사람이 다음에 저장할 때 랭킹에 다시 올라와요.</p>` : '<p>차단된 플레이어가 없어요.</p>';
+  } else {
+    body = `<p>적어서 올리면 모든 플레이어의 첫 화면 랭킹 위에 공지가 떠요. 300자까지, 글자로만 보여요.</p>
+      <textarea id="ntT" maxlength="300" rows="4">${esc(AD.notice)}</textarea>
+      <div class="row"><button id="ntS" class="p">공지 올리기</button><button id="ntD">공지 내리기</button></div><div class="err" id="ntE"></div>`;
+  }
+  el.innerHTML = `<h3>관리자</h3><div class="tabs">${tabs.map(([k, n]) => `<button data-t="${k}" class="${AD.tab === k ? 'on' : ''}">${n}</button>`).join('')}</div>${body}
+    <p class="hint">게임 기록은 각자의 PIN으로 암호화돼 있어 관리자도 내용은 볼 수 없어요. 계정 자체를 지우려면 Firebase 콘솔 → Authentication에서 지워 주세요.</p>
+    <div class="row"><button id="admX">닫기</button></div>`;
+  el.querySelectorAll('.tabs button').forEach(b => b.onclick = () => { AD.tab = b.dataset.t; AD.page = 0; adminDraw(); });
+  el.querySelector('#admX').onclick = () => { closeBox(); box.querySelector('.box')?.classList.remove('wide'); };
+  el.querySelector('#admR')?.addEventListener('click', adminView);
+  el.querySelector('#pgP')?.addEventListener('click', () => { AD.page--; adminDraw(); });
+  el.querySelector('#pgN')?.addEventListener('click', () => { AD.page++; adminDraw(); });
+  const q = el.querySelector('#admQ'); if (q) q.oninput = () => { AD.q = q.value.trim(); AD.page = 0; const pos = q.selectionStart; adminDraw(); const n = box.querySelector('#admQ'); n.focus(); n.setSelectionRange(pos, pos); };
+  const nt = async text => { const E = el.querySelector('#ntE'); E.textContent = '올리는 중…'; try { await setDoc(doc(db, 'meta', 'notice'), { text, ts: serverTimestamp() }); AD.notice = text; noticeCache = null; E.textContent = text ? '공지를 올렸어요.' : '공지를 내렸어요.'; } catch (e) { E.textContent = '실패: ' + (e.code || e.message); } };
+  el.querySelector('#ntS')?.addEventListener('click', () => nt(el.querySelector('#ntT').value.trim().slice(0, 300)));
+  el.querySelector('#ntD')?.addEventListener('click', () => { el.querySelector('#ntT').value = ''; nt(''); });
+  el.querySelectorAll('td.act button').forEach(b => b.onclick = async () => {
+    const a = b.dataset.a, id = b.dataset.id;
+    if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = '정말요?'; b.classList.add('sure'); return; }
+    b.disabled = true; b.textContent = '…';
+    try {
+      if (a === 'ban') { await setDoc(doc(db, 'bans', id), { nick: b.dataset.n, ts: serverTimestamp() }); await deleteDoc(doc(db, 'ranks', id)); AD.players = AD.players.filter(p => p.id !== id); AD.bans.push({ id, nick: b.dataset.n }); }
+      if (a === 'unban') { await deleteDoc(doc(db, 'bans', id)); AD.bans = AD.bans.filter(x => x.id !== id); }
+      if (a === 'del') { await deleteDoc(doc(db, 'ranks', id)); AD.players = AD.players.filter(p => p.id !== id); }
+      if (a === 'wipe') { await deleteDoc(doc(db, 'saves', id)); await deleteDoc(doc(db, 'ranks', id)); AD.players = AD.players.filter(p => p.id !== id); }
+      rankAt = 0; adminDraw();
+    } catch (e) { b.textContent = '실패'; }
+  });
+}
+if (new URLSearchParams(location.search).has('admin')) setTimeout(() => me?.admin ? adminView() : loginForm('관리자 계정으로 로그인해 주세요.'), 2500);
+
 /* ---------- 첫 화면 랭킹 ---------- */
-let rankCache = null, rankAt = 0, rankBusy = false;
+let rankCache = null, rankAt = 0, rankBusy = false, noticeCache = null;
 async function loadRank() {
   const q = query(collection(db, 'ranks'), orderBy('score', 'desc'), limit(10));
   const s = await getDocs(q);
@@ -239,7 +342,7 @@ function rankHtml() {
   return `<ol class="rkL">${list.map((r, i) => `<li class="${me && r.id === me.uid ? 'me' : ''}"><i>${['🥇', '🥈', '🥉'][i] || i + 1}</i><span>${esc(r.nick)}</span><em>클리어 ${+r.stages || 0} · 도감 ${+r.dex || 0}</em><b>${(+r.score || 0).toLocaleString()}</b></li>`).join('')}</ol>`;
 }
 function whoHtml() {
-  return me ? `<div class="who"><span><b>${esc(me.nick)}</b> 님으로 로그인했어요</span><button class="s" id="rkAc">계정</button></div>`
+  return me ? `<div class="who"><span><b>${esc(me.nick)}</b> 님으로 로그인했어요</span>${me.admin ? '<button class="s" id="rkAd">관리자</button>' : ''}<button class="s" id="rkAc">계정</button></div>`
     : `<div class="who"><span>로그인하면 기록이 저장되고 랭킹에 올라가요</span><button id="rkIn">로그인·가입</button></div>`;
 }
 function isIntro(card) {
@@ -250,11 +353,13 @@ function paintRank() {
   const card = document.getElementById('card'); if (!card || !isIntro(card)) return;
   let el = card.querySelector('#rkBox');
   if (!el) { el = document.createElement('div'); el.id = 'rkBox'; card.querySelector('h2').insertAdjacentElement('afterend', el); }
-  el.innerHTML = `<h3>🏆 명예의 전당<small>보스 최고 점수 합계</small></h3>${rankHtml()}${whoHtml()}`;
+  el.innerHTML = `${noticeCache ? `<div class="ntc">📢 ${esc(noticeCache)}</div>` : ''}<h3>🏆 명예의 전당<small>보스 최고 점수 합계</small></h3>${rankHtml()}${whoHtml()}`;
   el.querySelector('#rkIn')?.addEventListener('click', () => loginForm());
   el.querySelector('#rkAc')?.addEventListener('click', accountMenu);
+  el.querySelector('#rkAd')?.addEventListener('click', adminView);
   if ((!rankCache || Date.now() - rankAt > 30000) && !rankBusy) {
     rankBusy = true;
+    getDoc(doc(db, 'meta', 'notice')).then(n => { const t = n.exists() ? n.data().text || '' : ''; if (t !== (noticeCache || '')) { noticeCache = t; document.getElementById('rkBox')?.remove(); paintRank(); } }).catch(() => {});
     loadRank().catch(() => { rankCache = rankCache || []; }).finally(() => { rankBusy = false; const l = document.querySelector('#rkBox .rkL'); if (l) l.outerHTML = rankHtml(); });
   }
 }
