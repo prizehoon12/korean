@@ -671,8 +671,9 @@ body:has(#title) #modal{z-index:40}
 #title .trw:empty{display:none}
 #title .trw button{padding:4px 10px;border-radius:10px;border:1.5px solid #ffd56b99;background:#0b1830;color:#fff;font:800 11px "NanumSquareRound";cursor:pointer}
 #title .trw .ntc{width:100%;text-align:center;color:#ffe9b0}
-#title .tmain{top:auto!important;padding-bottom:2.5vh!important}
-#title .tav{width:min(36vw,160px)!important}
+#title .tmain{position:relative!important;top:auto!important;bottom:auto!important;flex:1 1 auto;min-height:0;width:100%;padding-bottom:2.5vh!important}
+#title .tav{width:min(36vw,160px,21vh)!important}
+#title .trk{flex:none}
 #title .tgo{padding:13px 0!important}
 </style>
 </head>
@@ -2241,6 +2242,6 @@ function titleGo(){if(TT.classList.contains('out'))return;TT.classList.add('out'
 
 </script>
 <div id="quiz" role="dialog" aria-modal="true"><div class="qc" id="qc"></div></div>
-<script type="module" src="cloud.js?v=1797826065"></script>
+<script type="module" src="cloud.js?v=1797826233"></script>
 </body>
 </html>
