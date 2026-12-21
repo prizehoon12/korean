@@ -211,7 +211,7 @@ async function upload(force = false) {
   await setDoc(doc(db, 'saves', me.uid), { v: 1, ...(await seal(me.key, s)), ts: serverTimestamp() });
   lastSent = s;
   if (me.admin) { if (!me.rankGone) { me.rankGone = 1; await deleteDoc(doc(db, 'ranks', me.uid)).catch(() => {}); } }
-  else if (!me.banned) await setDoc(doc(db, 'ranks', me.uid), { nick: me.nick, ...stats(sv), ts: serverTimestamp() }).catch(() => {});
+  else if (!me.banned) await setDoc(doc(db, 'ranks', me.uid), { nick: me.nick, ...stats(sv), av: String(window.WW_av?.() || '').slice(0, 400), ts: serverTimestamp() }).catch(() => {});
 }
 
 function applySave(str) {
@@ -337,36 +337,29 @@ async function loadRank() {
   const s = await getDocs(q);
   rankCache = s.docs.map(d => ({ id: d.id, ...d.data() })); rankAt = Date.now();
 }
-function rankHtml() {
-  const list = rankCache;
-  if (!list) return '<p class="note rkL">랭킹을 불러오는 중…</p>';
-  if (!list.length) return '<p class="note rkL">아직 기록이 없어요. 첫 번째 주인공이 되어 보세요!</p>';
-  return `<ol class="rkL">${list.map((r, i) => `<li class="${me && r.id === me.uid ? 'me' : ''}"><i>${['🥇', '🥈', '🥉'][i] || i + 1}</i><span>${esc(r.nick)}</span><em>클리어 ${+r.stages || 0} · 도감 ${+r.dex || 0}</em><b>${(+r.score || 0).toLocaleString()}</b></li>`).join('')}</ol>`;
-}
 function whoHtml() {
-  return me ? `<div class="who"><span><b>${esc(me.nick)}</b> 님으로 로그인했어요</span>${me.admin ? '<button class="s" id="rkAd">관리자</button>' : ''}<button class="s" id="rkAc">계정</button></div>`
-    : `<div class="who"><span>로그인하면 기록이 저장되고 랭킹에 올라가요</span><button id="rkIn">로그인·가입</button></div>`;
+  const n = noticeCache ? `<div class="ntc">📢 ${esc(noticeCache)}</div>` : '';
+  return n + (me ? `<span><b>${esc(me.nick)}</b> 님으로 로그인했어요</span>${me.admin ? '<button id="rkAd">관리자</button>' : ''}<button id="rkAc">계정</button>`
+    : `<span>로그인하면 기록이 저장되고 랭킹에 올라가요</span><button id="rkIn">로그인·가입</button>`);
 }
-function isIntro(card) {
-  const h = card.querySelector('h2');
-  return h && h.textContent.trim() === '아는 만큼 보인다' && !card.querySelector('#nkI');
-}
+/* 첫 화면(#title)의 랭킹 TOP 5: 그리기는 게임의 window.WW_rank가 한다 */
 function paintRank() {
-  const card = document.getElementById('card'); if (!card || !isIntro(card)) return;
-  let el = card.querySelector('#rkBox');
-  if (!el) { el = document.createElement('div'); el.id = 'rkBox'; card.querySelector('h2').insertAdjacentElement('afterend', el); }
-  el.innerHTML = `${noticeCache ? `<div class="ntc">📢 ${esc(noticeCache)}</div>` : ''}<h3>🏆 명예의 전당<small>보스 최고 점수 합계</small></h3>${rankHtml()}${whoHtml()}`;
-  el.querySelector('#rkIn')?.addEventListener('click', () => loginForm());
-  el.querySelector('#rkAc')?.addEventListener('click', accountMenu);
-  el.querySelector('#rkAd')?.addEventListener('click', adminView);
+  const box = document.getElementById('trl'); if (!box || !window.WW_rank) return;
+  const list = rankCache && rankCache.slice(0, 5).map(r => ({ ...r, me: !!(me && r.id === me.uid) }));
+  window.WW_rank(list, whoHtml());
+  const w = document.getElementById('trw');
+  w?.querySelector('#rkIn')?.addEventListener('click', e => { e.stopPropagation(); loginForm(); });
+  w?.querySelector('#rkAc')?.addEventListener('click', e => { e.stopPropagation(); accountMenu(); });
+  w?.querySelector('#rkAd')?.addEventListener('click', e => { e.stopPropagation(); adminView(); });
+  box.dataset.ck = '1';
   if ((!rankCache || Date.now() - rankAt > 30000) && !rankBusy) {
     rankBusy = true;
-    getDoc(doc(db, 'meta', 'notice')).then(n => { const t = n.exists() ? n.data().text || '' : ''; if (t !== (noticeCache || '')) { noticeCache = t; document.getElementById('rkBox')?.remove(); paintRank(); } }).catch(() => {});
-    loadRank().catch(() => { rankCache = rankCache || []; }).finally(() => { rankBusy = false; const l = document.querySelector('#rkBox .rkL'); if (l) l.outerHTML = rankHtml(); });
+    getDoc(doc(db, 'meta', 'notice')).then(n => { const t = n.exists() ? n.data().text || '' : ''; if (t !== (noticeCache || '')) { noticeCache = t; paintRank(); } }).catch(() => {});
+    loadRank().catch(() => { rankCache = rankCache || []; }).finally(() => { rankBusy = false; paintRank(); });
   }
 }
-function refreshRank() { rankAt = 0; const el = document.getElementById('rkBox'); if (el) el.remove(); paintRank(); }
+function refreshRank() { rankAt = 0; paintRank(); }
 
-new MutationObserver(() => { mountBtn(); if (!document.getElementById('rkBox')) paintRank(); })
+new MutationObserver(() => { mountBtn(); const b = document.getElementById('trl'); if (b && !b.dataset.ck && window.WW_rank) paintRank(); })
   .observe(document.body, { childList: true, subtree: true });
 mountBtn(); paintRank();
